@@ -484,7 +484,10 @@ function Skeleton() {
 
 			<div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
 				{[0, 1, 2, 3].map((i) => (
-					<div key={i} className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-4">
+					<div
+						key={i}
+						className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-4"
+					>
 						<Bone className="h-3 w-20" />
 						<Bone className="mt-3 h-7 w-24" />
 						<Bone className="mt-2 h-3 w-28" />
@@ -516,7 +519,10 @@ function Skeleton() {
 			<Bone className="mb-3 mt-8 h-4 w-20" />
 			<div className="grid grid-cols-1 items-start gap-4 md:grid-cols-3">
 				{[0, 1, 2, 3, 4, 5].map((i) => (
-					<div key={i} className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-4">
+					<div
+						key={i}
+						className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-4"
+					>
 						<div className="flex items-center gap-2">
 							<Bone className="size-8 rounded-full" />
 							<div className="flex-1 space-y-1.5">
@@ -534,7 +540,11 @@ function Skeleton() {
 						</div>
 						<div className="mt-4 flex h-8 items-end gap-1">
 							{[70, 40, 90, 55, 80, 30, 65].map((h, j) => (
-								<div key={j} className="flex-1 animate-pulse rounded bg-white/[0.06]" style={{ height: `${h}%` }} />
+								<div
+									key={j}
+									className="flex-1 animate-pulse rounded bg-white/[0.06]"
+									style={{ height: `${h}%` }}
+								/>
 							))}
 						</div>
 						<Bone className="mt-3 h-6 w-full rounded" />
@@ -558,7 +568,19 @@ const fPct = (n: number) => `${n}%`;
 const fF2 = (n: number) => f2(n);
 
 const gs = (p: SteamPlayerView): NonNullable<SteamPlayerView["gameStats"]> =>
-	(p.gameStats ?? { cs2: null, dota2: null, deadlock: null, rust: null, tf2: null, l4d2: null, pubg: null, payday2: null, gmod: null, apex: null, r6: null }) as NonNullable<SteamPlayerView["gameStats"]>;
+	(p.gameStats ?? {
+		cs2: null,
+		dota2: null,
+		deadlock: null,
+		rust: null,
+		tf2: null,
+		l4d2: null,
+		pubg: null,
+		payday2: null,
+		gmod: null,
+		apex: null,
+		r6: null,
+	}) as NonNullable<SteamPlayerView["gameStats"]>;
 
 const LEADER_GROUPS: { title: string; items: LeaderDef[] }[] = [
 	{
@@ -571,7 +593,8 @@ const LEADER_GROUPS: { title: string; items: LeaderDef[] }[] = [
 			{ label: "XP", get: (p) => p.totalXp, fmt: fInt },
 			{
 				label: "Часов за 2 нед.",
-				get: (p) => (p.recentGames ?? []).reduce((s, g) => s + g.hours, 0) || null,
+				get: (p) =>
+					(p.recentGames ?? []).reduce((s, g) => s + g.hours, 0) || null,
 				fmt: fHours,
 			},
 			{
@@ -1170,7 +1193,9 @@ export default function SteamClient() {
 
 	const filtered =
 		selected.length > 0
-			? sorted.filter((p) => selected.includes(p.steamid) || selected.includes(p.name))
+			? sorted.filter(
+					(p) => selected.includes(p.steamid) || selected.includes(p.name),
+				)
 			: sorted;
 
 	const toggleSelect = (steamid: string) => {
@@ -1365,7 +1390,12 @@ export default function SteamClient() {
 						{filtered
 							.filter((_, i) => i % 3 === col)
 							.map((p, i) => (
-								<PlayerCard key={p.steamid ?? `col${col}-${i}`} p={p} period={period} now={now} />
+								<PlayerCard
+									key={p.steamid ?? `col${col}-${i}`}
+									p={p}
+									period={period}
+									now={now}
+								/>
 							))}
 					</div>
 				))}

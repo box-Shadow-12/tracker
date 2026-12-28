@@ -52,15 +52,18 @@ export async function GET(req: NextRequest) {
 		}),
 	);
 
-	const dailySnaps = await Promise.all(
-		refs.map((r) =>
-			r.collection("daily")
-				.where("date", ">=", monthAgo)
-				.where("date", "<=", today)
-				.orderBy("date")
-				.get(),
+	const [dailySnaps, todayDailySnaps] = await Promise.all([
+		Promise.all(
+			refs.map((r) =>
+				r.collection("daily")
+					.where("date", ">=", monthAgo)
+					.where("date", "<=", today)
+					.orderBy("date")
+					.get(),
+			),
 		),
-	);
+		db.getAll(...refs.map((r) => r.collection("daily").doc(today))),
+	]);
 
 	const batch = db.batch();
 	let ops = 0;
@@ -74,24 +77,30 @@ export async function GET(req: NextRequest) {
 		const prev = snap.exists ? snap.data() : undefined;
 
 		const totalPlaytime = games.reduce((s, g) => s + g.playtime_forever, 0);
-		const prevPlaytime = (prev?.totalPlaytime as number) ?? null;
-		const isFirstRun = prevPlaytime === null;
-		const playtimeDelta = isFirstRun ? 0 : Math.max(0, totalPlaytime - prevPlaytime);
 
-		let dayMin = 0, weekMin = 0, monthMin = 0;
+		const todaySnap = todayDailySnaps[i];
+		const savedStart = todaySnap.exists ? (todaySnap.data()?.start as number | undefined) : undefined;
+		const dayStart = savedStart ?? totalPlaytime;
+		const todayDelta = Math.max(0, totalPlaytime - dayStart);
+		let weekMin = 0, monthMin = 0;
 		for (const d of dailyDocs) {
-			const delta = (d.data().playtime_delta as number) ?? 0;
+			if (d.id === today) continue;
+			const delta = (d.data().delta as number) ?? 0;
 			const date = d.id;
 			monthMin += delta;
 			if (date >= weekAgo) weekMin += delta;
-			if (date === today) dayMin += delta;
 		}
+		monthMin += todayDelta;
+		weekMin += todayDelta;
+
+		const dayMin = todayDelta;
 
 		const last7 = Array.from({ length: 7 }, (_, k) => {
 			const d = new Date(Date.now() - (6 - k) * 86400_000);
 			return d.toISOString().slice(0, 10);
 		});
-		const dailyMap = new Map(dailyDocs.map((d) => [d.id, (d.data().playtime_delta as number) ?? 0]));
+		const dailyMap = new Map(dailyDocs.map((d) => [d.id, (d.data().delta as number) ?? 0]));
+		dailyMap.set(today, todayDelta);
 		const snapshots = last7.map((date) => ({
 			date,
 			hours: Math.round(((dailyMap.get(date) ?? 0) / 60) * 10) / 10,
@@ -162,12 +171,13 @@ export async function GET(req: NextRequest) {
 		}, { merge: true });
 		ops++;
 
-		if (playtimeDelta > 0) {
-			batch.set(refs[i].collection("daily").doc(today),
-				{ date: today, playtime_delta: playtimeDelta, updatedAt: ts },
-				{ merge: true });
-			ops++;
-		}
+		batch.set(refs[i].collection("daily").doc(today), {
+			date: today,
+			start: dayStart,
+			delta: todayDelta,
+			updatedAt: ts,
+		});
+		ops++;
 	});
 
 	if (ops > 0) await batch.commit();
