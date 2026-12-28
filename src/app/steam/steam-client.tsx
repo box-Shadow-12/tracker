@@ -481,32 +481,50 @@ function Skeleton() {
 				<Bone className="h-7 w-48 rounded-md" />
 				<Bone className="h-3 w-32" />
 			</div>
+
 			<div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
 				{[0, 1, 2, 3].map((i) => (
-					<div
-						key={i}
-						className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-4"
-					>
+					<div key={i} className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-4">
 						<Bone className="h-3 w-20" />
 						<Bone className="mt-3 h-7 w-24" />
 						<Bone className="mt-2 h-3 w-28" />
 					</div>
 				))}
 			</div>
-			<div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-				{[0, 1, 2].map((i) => (
-					<div
-						key={i}
-						className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-4"
-					>
+
+			<Bone className="mt-8 h-10 w-full rounded-lg" />
+
+			<div className="mb-3 mt-8 flex items-center justify-between">
+				<Bone className="h-4 w-20" />
+			</div>
+			<div className="overflow-hidden rounded-lg border border-white/[0.07]">
+				<div className="bg-white/[0.02] px-4 py-3">
+					<Bone className="h-3 w-full" />
+				</div>
+				{[0, 1, 2, 3, 4].map((i) => (
+					<div key={i} className="border-t border-white/[0.05] px-4 py-3">
+						<div className="flex items-center gap-3">
+							<Bone className="size-6 rounded-full" />
+							<Bone className="h-4 flex-1" />
+							<Bone className="h-4 w-16" />
+							<Bone className="h-4 w-12" />
+						</div>
+					</div>
+				))}
+			</div>
+
+			<Bone className="mb-3 mt-8 h-4 w-20" />
+			<div className="grid grid-cols-1 items-start gap-4 md:grid-cols-3">
+				{[0, 1, 2, 3, 4, 5].map((i) => (
+					<div key={i} className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-4">
 						<div className="flex items-center gap-2">
 							<Bone className="size-8 rounded-full" />
-							<div className="flex-1">
+							<div className="flex-1 space-y-1.5">
 								<Bone className="h-4 w-32" />
-								<Bone className="mt-1 h-3 w-20" />
+								<Bone className="h-3 w-20" />
 							</div>
 						</div>
-						<div className="mt-4 grid grid-cols-3 gap-3">
+						<div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
 							{[0, 1, 2, 3, 4, 5].map((j) => (
 								<div key={j}>
 									<Bone className="h-3 w-12" />
@@ -514,6 +532,12 @@ function Skeleton() {
 								</div>
 							))}
 						</div>
+						<div className="mt-4 flex h-8 items-end gap-1">
+							{[0, 1, 2, 3, 4, 5, 6].map((j) => (
+								<Bone key={j} className="flex-1" style={{ height: `${30 + Math.random() * 70}%` }} />
+							))}
+						</div>
+						<Bone className="mt-3 h-6 w-full rounded" />
 					</div>
 				))}
 			</div>
@@ -916,99 +940,106 @@ function PlayerCard({
 				</>
 			)}
 
-			<Section title="По периодам" open>
-				<Grid>
-					<Mini label="Сегодня" value={`${f1(periods.day)} ч`} />
-					<Mini label="7 дней" value={`${f1(periods.week)} ч`} />
-					<Mini label="30 дней" value={`${f1(periods.month)} ч`} />
-				</Grid>
-			</Section>
+			<details className="group mt-3 border-t border-white/[0.05]">
+				<summary className="flex cursor-pointer list-none items-center justify-between py-2 text-xs text-zinc-500 hover:text-zinc-300">
+					Подробнее
+					<span className="transition-transform group-open:rotate-90">›</span>
+				</summary>
 
-			{gs.cs2 && (
-				<Section title="CS2 · статистика">
-					<CS2Card s={gs.cs2} />
+				<Section title="По периодам">
+					<Grid>
+						<Mini label="Сегодня" value={`${f1(periods.day)} ч`} />
+						<Mini label="7 дней" value={`${f1(periods.week)} ч`} />
+						<Mini label="30 дней" value={`${f1(periods.month)} ч`} />
+					</Grid>
 				</Section>
-			)}
-			{gs.dota2 && (
-				<Section title="Dota 2 · статистика">
-					<Dota2Card s={gs.dota2} />
-				</Section>
-			)}
-			{gs.deadlock && (
-				<Section title="Deadlock · статистика">
-					<DeadlockCard s={gs.deadlock} />
-				</Section>
-			)}
-			{gs.rust && (
-				<Section title="Rust · статистика">
-					<RustCard s={gs.rust} />
-				</Section>
-			)}
-			{gs.tf2 && (
-				<Section title="TF2 · статистика">
-					<TF2Card s={gs.tf2} />
-				</Section>
-			)}
-			{gs.l4d2 && (
-				<Section title="Left 4 Dead 2 · статистика">
-					<L4D2Card s={gs.l4d2} />
-				</Section>
-			)}
-			{gs.pubg && (
-				<Section title="PUBG · статистика">
-					<PUBGCard s={gs.pubg} />
-				</Section>
-			)}
-			{gs.payday2 && (
-				<Section title="Payday 2 · статистика">
-					<Payday2Card s={gs.payday2} />
-				</Section>
-			)}
-			{gs.gmod && (
-				<Section title="Garry's Mod · статистика">
-					<GModCard s={gs.gmod} />
-				</Section>
-			)}
-			{gs.apex && (
-				<Section title="Apex Legends · статистика">
-					<ApexCard s={gs.apex} />
-				</Section>
-			)}
-			{gs.r6 && (
-				<Section title="Rainbow Six Siege · статистика">
-					<R6Card s={gs.r6} />
-				</Section>
-			)}
 
-			{p.achievements?.length > 0 && (
-				<Section title="Достижения · топ игры">
-					<AchBar items={p.achievements} />
-				</Section>
-			)}
+				{gs.cs2 && (
+					<Section title="CS2 · статистика">
+						<CS2Card s={gs.cs2} />
+					</Section>
+				)}
+				{gs.dota2 && (
+					<Section title="Dota 2 · статистика">
+						<Dota2Card s={gs.dota2} />
+					</Section>
+				)}
+				{gs.deadlock && (
+					<Section title="Deadlock · статистика">
+						<DeadlockCard s={gs.deadlock} />
+					</Section>
+				)}
+				{gs.rust && (
+					<Section title="Rust · статистика">
+						<RustCard s={gs.rust} />
+					</Section>
+				)}
+				{gs.tf2 && (
+					<Section title="TF2 · статистика">
+						<TF2Card s={gs.tf2} />
+					</Section>
+				)}
+				{gs.l4d2 && (
+					<Section title="Left 4 Dead 2 · статистика">
+						<L4D2Card s={gs.l4d2} />
+					</Section>
+				)}
+				{gs.pubg && (
+					<Section title="PUBG · статистика">
+						<PUBGCard s={gs.pubg} />
+					</Section>
+				)}
+				{gs.payday2 && (
+					<Section title="Payday 2 · статистика">
+						<Payday2Card s={gs.payday2} />
+					</Section>
+				)}
+				{gs.gmod && (
+					<Section title="Garry's Mod · статистика">
+						<GModCard s={gs.gmod} />
+					</Section>
+				)}
+				{gs.apex && (
+					<Section title="Apex Legends · статистика">
+						<ApexCard s={gs.apex} />
+					</Section>
+				)}
+				{gs.r6 && (
+					<Section title="Rainbow Six Siege · статистика">
+						<R6Card s={gs.r6} />
+					</Section>
+				)}
 
-			{p.recentGames.length > 0 && (
-				<Section title="За 2 недели">
-					<BarList
-						items={p.recentGames.map((g) => ({
-							label: g.name,
-							value: Math.round(g.hours * 60),
-							icon: g.icon,
-						}))}
-					/>
-				</Section>
-			)}
+				{p.achievements?.length > 0 && (
+					<Section title="Достижения · топ игры">
+						<AchBar items={p.achievements} />
+					</Section>
+				)}
 
-			{p.topGames.length > 0 && (
-				<Section title="Топ игры · всё время">
-					<BarList
-						items={p.topGames.map((g) => ({
-							label: g.name,
-							value: Math.round(g.hours * 60),
-							icon: g.icon,
-						}))}
-					/>
-				</Section>
-			)}
+				{p.recentGames.length > 0 && (
+					<Section title="За 2 недели">
+						<BarList
+							items={p.recentGames.map((g) => ({
+								label: g.name,
+								value: Math.round(g.hours * 60),
+								icon: g.icon,
+							}))}
+						/>
+					</Section>
+				)}
+
+				{p.topGames.length > 0 && (
+					<Section title="Топ игры · всё время">
+						<BarList
+							items={p.topGames.map((g) => ({
+								label: g.name,
+								value: Math.round(g.hours * 60),
+								icon: g.icon,
+							}))}
+						/>
+					</Section>
+				)}
+			</details>
 		</section>
 	);
 }
