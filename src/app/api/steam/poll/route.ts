@@ -152,6 +152,12 @@ export async function GET(req: NextRequest) {
 				icon: gameIconUrl(g.appid, g.img_icon_url),
 			}));
 
+		const prevGameStats = (prev?.gameStats ?? {}) as Record<string, unknown>;
+		const newGameStats = ext.gameStats as Record<string, unknown>;
+		const mergedGameStats = Object.fromEntries(
+			Object.entries(newGameStats).map(([k, v]) => [k, v ?? prevGameStats[k] ?? null])
+		);
+
 		const player: SteamPlayerView = {
 			steamid: snap.id,
 			name: summary?.personaname ?? (prev?.name as string) ?? snap.id,
@@ -179,8 +185,10 @@ export async function GET(req: NextRequest) {
 				week: Math.round((weekMin / 60) * 10) / 10,
 				month: Math.round((monthMin / 60) * 10) / 10,
 			},
-			achievements: ext.achievements as SteamPlayerView["achievements"],
-			gameStats: ext.gameStats,
+			achievements: ext.achievements.length > 0
+				? ext.achievements as SteamPlayerView["achievements"]
+				: (prev?.achievements as SteamPlayerView["achievements"]) ?? [],
+			gameStats: mergedGameStats as SteamPlayerView["gameStats"],
 			bfCache: (prev?.bfCache as SteamPlayerView["bfCache"]) ?? null,
 			osuCache: (prev?.osuCache as SteamPlayerView["osuCache"]) ?? null,
 			bans: bansMap.get(snap.id) ?? null,
