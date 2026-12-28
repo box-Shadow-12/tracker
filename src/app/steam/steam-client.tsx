@@ -571,12 +571,12 @@ const LEADER_GROUPS: { title: string; items: LeaderDef[] }[] = [
 			{ label: "XP", get: (p) => p.totalXp, fmt: fInt },
 			{
 				label: "Часов за 2 нед.",
-				get: (p) => p.recentGames.reduce((s, g) => s + g.hours, 0) || null,
+				get: (p) => (p.recentGames ?? []).reduce((s, g) => s + g.hours, 0) || null,
 				fmt: fHours,
 			},
 			{
 				label: "Топ игра (ч)",
-				get: (p) => p.topGames[0]?.hours || null,
+				get: (p) => (p.topGames ?? [])[0]?.hours || null,
 				fmt: fHours,
 			},
 			{
@@ -839,9 +839,9 @@ function PlayerCard({
 	now: number;
 }) {
 	const periods = p.periods ?? { day: 0, week: 0, month: 0 };
-	const maxSnap = Math.max(1, ...p.snapshots.map((s) => s.hours));
-	const topGame = p.topGames[0];
-	const recentTop = p.recentGames[0];
+	const maxSnap = Math.max(1, ...(p.snapshots ?? []).map((s) => s.hours));
+	const topGame = (p.topGames ?? [])[0];
+	const recentTop = (p.recentGames ?? [])[0];
 	const gs = p.gameStats ?? {};
 
 	return (
@@ -913,10 +913,10 @@ function PlayerCard({
 				)}
 			</div>
 
-			{p.snapshots.length > 0 && (
+			{(p.snapshots ?? []).length > 0 && (
 				<>
 					<div className="mt-4 flex h-8 items-end gap-1">
-						{p.snapshots.map((s) => (
+						{(p.snapshots ?? []).map((s) => (
 							<div
 								key={s.date}
 								title={`${s.date}: ${s.hours} ч`}
@@ -929,7 +929,7 @@ function PlayerCard({
 						))}
 					</div>
 					<div className="mt-1 flex gap-1">
-						{p.snapshots.map((s) => (
+						{(p.snapshots ?? []).map((s) => (
 							<span
 								key={s.date}
 								className="flex-1 text-center text-[10px] text-zinc-600"
@@ -1017,10 +1017,10 @@ function PlayerCard({
 					</Section>
 				)}
 
-				{p.recentGames.length > 0 && (
+				{(p.recentGames ?? []).length > 0 && (
 					<Section title="За 2 недели">
 						<BarList
-							items={p.recentGames.map((g) => ({
+							items={(p.recentGames ?? []).map((g) => ({
 								label: g.name,
 								value: Math.round(g.hours * 60),
 								icon: g.icon,
@@ -1029,10 +1029,10 @@ function PlayerCard({
 					</Section>
 				)}
 
-				{p.topGames.length > 0 && (
+				{(p.topGames ?? []).length > 0 && (
 					<Section title="Топ игры · всё время">
 						<BarList
-							items={p.topGames.map((g) => ({
+							items={(p.topGames ?? []).map((g) => ({
 								label: g.name,
 								value: Math.round(g.hours * 60),
 								icon: g.icon,

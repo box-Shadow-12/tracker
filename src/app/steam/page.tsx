@@ -1,5 +1,5 @@
-import SteamClient from "./steam-client";
 import Nav from "@/app/nav";
+import SteamClient from "./steam-client";
 
 export const metadata = {
 	title: "Steam Tracker",
