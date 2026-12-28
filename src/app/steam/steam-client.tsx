@@ -999,6 +999,7 @@ function PlayerCard({
 								if (!b || (!b.vacBanned && !b.gameBanned)) return null;
 								return <span className="shrink-0 rounded bg-red-500/20 px-1 py-0.5 text-[10px] text-red-400">VAC</span>;
 							})()}
+							<a href={`/steam/${p.steamid}`} className="shrink-0 text-[10px] text-zinc-600 hover:text-zinc-400">профиль →</a>
 						</div>
 						{p.currentGame ? (
 							<p className="truncate text-xs text-zinc-500"> {p.currentGame}</p>

@@ -50,7 +50,7 @@ export async function GET(req: NextRequest) {
 			const ownedAppids = new Set(games.map((g) => g.appid));
 			const top3 = [...games]
 				.sort((a, b) => b.playtime_forever - a.playtime_forever)
-				.slice(0, 3);
+				.slice(0, 10);
 			const [level, badges, gameStats, ...achResults] = await Promise.all([
 				fetchSteamLevel(steamid),
 				fetchBadges(steamid),
