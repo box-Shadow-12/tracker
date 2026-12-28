@@ -1164,13 +1164,13 @@ export default function SteamClient() {
 		? sorted.filter(
 				(p) =>
 					p.name.toLowerCase().includes(query.toLowerCase()) &&
-					!selected.includes(p.steamid),
+					!selected.includes(p.steamid ?? p.name),
 			)
 		: [];
 
 	const filtered =
 		selected.length > 0
-			? sorted.filter((p) => selected.includes(p.steamid))
+			? sorted.filter((p) => selected.includes(p.steamid) || selected.includes(p.name))
 			: sorted;
 
 	const toggleSelect = (steamid: string) => {
@@ -1243,7 +1243,7 @@ export default function SteamClient() {
 							<path d="M6.5 1a5.5 5.5 0 1 0 3.613 9.72l2.853 2.854a.75.75 0 0 0 1.061-1.06L11.173 9.66A5.5 5.5 0 0 0 6.5 1ZM2.5 6.5a4 4 0 1 1 8 0 4 4 0 0 1-8 0Z" />
 						</svg>
 						{selected.map((id) => {
-							const p = players.find((x) => x.steamid === id);
+							const p = players.find((x) => (x.steamid ?? x.name) === id);
 							if (!p) return null;
 							return (
 								<span
@@ -1319,7 +1319,7 @@ export default function SteamClient() {
 								<button
 									key={p.steamid ?? i}
 									type="button"
-									onClick={() => toggleSelect(p.steamid)}
+									onClick={() => toggleSelect(p.steamid ?? p.name)}
 									className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm transition-colors hover:bg-white/[0.05]"
 								>
 									<img
@@ -1364,8 +1364,8 @@ export default function SteamClient() {
 					<div key={col} className="flex flex-col gap-4">
 						{filtered
 							.filter((_, i) => i % 3 === col)
-							.map((p) => (
-								<PlayerCard key={p.steamid} p={p} period={period} now={now} />
+							.map((p, i) => (
+								<PlayerCard key={p.steamid ?? `col${col}-${i}`} p={p} period={period} now={now} />
 							))}
 					</div>
 				))}
