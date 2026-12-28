@@ -2,6 +2,7 @@
 
 import type { ApexStats } from "@/lib/apex";
 import type { BfStats } from "@/lib/battlefield";
+import type { OsuStats } from "@/lib/osu";
 import { clientDb } from "@/lib/firebase-client";
 import type { R6Stats } from "@/lib/r6";
 import type {
@@ -469,6 +470,26 @@ function R6Card({ s }: { s: R6Stats }) {
 	);
 }
 
+function OsuCard({ s }: { s: OsuStats }) {
+	return (
+		<Grid>
+			<Mini label="Глобальный ранк" value={s.globalRank != null ? `#${int(s.globalRank)}` : "—"} />
+			<Mini label="Страновой ранк" value={s.countryRank != null ? `#${int(s.countryRank)}` : "—"} />
+			<Mini label="PP" value={s.pp != null ? `${int(s.pp)}pp` : "—"} />
+			<Mini label="Точность" value={s.accuracy != null ? `${s.accuracy.toFixed(2)}%` : "—"} />
+			<Mini label="Уровень" value={int(s.level)} />
+			<Mini label="Сыграно карт" value={int(s.playCount)} />
+			<Mini label="Часов" value={s.playTime ? `${f1(s.playTime / 3600)} ч` : "—"} />
+			<Mini label="Макс. комбо" value={s.maxCombo != null ? int(s.maxCombo) : "—"} />
+			<Mini label="SS" value={int(s.rankSs + s.rankSsh)} />
+			<Mini label="S" value={int(s.rankS + s.rankSh)} />
+			<Mini label="A" value={int(s.rankA)} />
+			<Mini label="Хитов всего" value={int(s.hitCount)} />
+		</Grid>
+	);
+}
+
+
 function BfCard({ stats }: { stats: BfStats[] }) {
 	const BF_LABEL: Record<string, string> = {
 		bf1: "Battlefield 1",
@@ -815,6 +836,17 @@ const LEADER_GROUPS: { title: string; items: LeaderDef[] }[] = [
 		],
 	},
 	{
+		title: "osu!",
+		items: [
+			{ label: "PP", get: (p) => (p.osuCache as OsuStats | null)?.pp ?? null, fmt: (n) => `${int(n)}pp` },
+			{ label: "Глобальный ранк", get: (p) => (p.osuCache as OsuStats | null)?.globalRank ?? null, fmt: (n) => `#${int(n)}`, asc: true },
+			{ label: "Точность", get: (p) => (p.osuCache as OsuStats | null)?.accuracy ?? null, fmt: (n) => `${n.toFixed(2)}%` },
+			{ label: "Сыграно карт", get: (p) => (p.osuCache as OsuStats | null)?.playCount ?? null, fmt: fInt },
+			{ label: "Уровень", get: (p) => (p.osuCache as OsuStats | null)?.level ?? null, fmt: fInt },
+			{ label: "SS", get: (p) => { const o = p.osuCache as OsuStats | null; return o ? o.rankSs + o.rankSsh : null; }, fmt: fInt },
+		],
+	},
+	{
 		title: "Battlefield",
 		items: [
 			{ label: "BF1 · K/D", get: (p) => bfStat(p, "bf1", (s) => s.kd), fmt: fF2 },
@@ -1107,6 +1139,11 @@ function PlayerCard({
 						</Section>
 					);
 				})()}
+				{(p.osuCache as OsuStats | null) && (
+					<Section title="osu! · статистика">
+						<OsuCard s={p.osuCache as OsuStats} />
+					</Section>
+				)}
 
 				{p.achievements?.length > 0 && (
 					<Section title="Достижения · топ игры">

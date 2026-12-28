@@ -175,6 +175,7 @@ export async function GET(req: NextRequest) {
 			achievements: ext.achievements as SteamPlayerView["achievements"],
 			gameStats: ext.gameStats,
 			bfCache: (prev?.bfCache as SteamPlayerView["bfCache"]) ?? null,
+			osuCache: (prev?.osuCache as SteamPlayerView["osuCache"]) ?? null,
 		};
 
 		players.push(player);

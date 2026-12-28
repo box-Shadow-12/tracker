@@ -164,6 +164,7 @@ export type SteamPlayerView = {
 	achievements: AchievementStat[];
 	gameStats: GameStats;
 	bfCache: import("@/lib/battlefield").BfStats[] | null;
+	osuCache: import("@/lib/osu").OsuStats | null;
 };
 
 const STEAM_API = "https://api.steampowered.com";
