@@ -1075,7 +1075,7 @@ function RatingTable({
 				<tbody>
 					{sorted.map((p, i) => (
 						<tr
-							key={p.steamid}
+							key={p.steamid ?? i}
 							className="border-t border-white/[0.05] transition-colors hover:bg-white/[0.02]"
 						>
 							<td className="py-3 pl-4 text-zinc-600">{i + 1}</td>
@@ -1315,9 +1315,9 @@ export default function SteamClient() {
 
 					{suggestions.length > 0 && (
 						<div className="absolute left-0 right-0 top-full z-20 mt-1 overflow-hidden rounded-lg border border-white/[0.1] bg-[#1a1a1c] shadow-xl">
-							{suggestions.map((p) => (
+							{suggestions.map((p, i) => (
 								<button
-									key={p.steamid}
+									key={p.steamid ?? i}
 									type="button"
 									onClick={() => toggleSelect(p.steamid)}
 									className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm transition-colors hover:bg-white/[0.05]"
