@@ -994,6 +994,11 @@ function PlayerCard({
 									Lv {p.steamLevel}
 								</span>
 							)}
+							{(() => {
+								const b = p.bans as import("@/lib/steam").SteamBans | null;
+								if (!b || (!b.vacBanned && !b.gameBanned)) return null;
+								return <span className="shrink-0 rounded bg-red-500/20 px-1 py-0.5 text-[10px] text-red-400">VAC</span>;
+							})()}
 						</div>
 						{p.currentGame ? (
 							<p className="truncate text-xs text-zinc-500"> {p.currentGame}</p>
@@ -1144,6 +1149,19 @@ function PlayerCard({
 						<OsuCard s={p.osuCache as OsuStats} />
 					</Section>
 				)}
+				{(() => {
+					const b = p.bans as import("@/lib/steam").SteamBans | null;
+					if (!b || (!b.vacBanned && !b.gameBanned && !b.communityBanned)) return null;
+					return (
+						<Section title="⚠ Баны">
+							<div className="space-y-1 text-xs">
+								{b.vacBanned && <p className="text-red-400">VAC бан · {b.numberOfVacBans} · {b.daysSinceLastBan != null ? `${b.daysSinceLastBan} дн. назад` : ""}</p>}
+								{b.gameBanned && <p className="text-orange-400">Game ban · {b.numberOfGameBans}</p>}
+								{b.communityBanned && <p className="text-yellow-400">Community ban</p>}
+							</div>
+						</Section>
+					);
+				})()}
 
 				{p.achievements?.length > 0 && (
 					<Section title="Достижения · топ игры">

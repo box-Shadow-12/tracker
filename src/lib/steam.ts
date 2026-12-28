@@ -4,6 +4,16 @@ import { fetchApexStats } from "@/lib/apex";
 import { fetchR6Stats } from "@/lib/r6";
 import type { R6Stats } from "@/lib/r6";
 
+export type SteamBans = {
+	vacBanned: boolean;
+	numberOfVacBans: number;
+	daysSinceLastBan: number | null;
+	gameBanned: boolean;
+	numberOfGameBans: number;
+	communityBanned: boolean;
+	economyBan: string;
+};
+
 export type SteamGame = {
 	appid: number;
 	name: string;
@@ -165,6 +175,7 @@ export type SteamPlayerView = {
 	gameStats: GameStats;
 	bfCache: import("@/lib/battlefield").BfStats[] | null;
 	osuCache: import("@/lib/osu").OsuStats | null;
+	bans: SteamBans | null;
 };
 
 const STEAM_API = "https://api.steampowered.com";
@@ -222,6 +233,34 @@ async function fetchGameStats(
 
 function g(stats: StatsRaw, name: string): number {
 	return stats.find((s) => s.name === name)?.value ?? 0;
+}
+
+export async function fetchPlayerBans(steamids: string[]): Promise<Map<string, SteamBans>> {
+	if (!steamids.length) return new Map();
+	const data = await steamGet<{
+		players: {
+			SteamId: string;
+			VACBanned: boolean;
+			NumberOfVACBans: number;
+			DaysSinceLastBan: number;
+			NumberOfGameBans: number;
+			CommunityBanned: boolean;
+			EconomyBan: string;
+		}[];
+	}>("/ISteamUser/GetPlayerBans/v1/", { steamids: steamids.join(",") });
+	const map = new Map<string, SteamBans>();
+	for (const p of data?.players ?? []) {
+		map.set(p.SteamId, {
+			vacBanned: p.VACBanned,
+			numberOfVacBans: p.NumberOfVACBans,
+			daysSinceLastBan: p.DaysSinceLastBan > 0 ? p.DaysSinceLastBan : null,
+			gameBanned: p.NumberOfGameBans > 0,
+			numberOfGameBans: p.NumberOfGameBans,
+			communityBanned: p.CommunityBanned,
+			economyBan: p.EconomyBan,
+		});
+	}
+	return map;
 }
 
 export async function fetchSteamPlayers(

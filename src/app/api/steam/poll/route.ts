@@ -5,6 +5,7 @@ import {
 	fetchAllGameStats,
 	fetchBadges,
 	fetchOwnedGames,
+	fetchPlayerBans,
 	fetchSteamLevel,
 	fetchSteamPlayers,
 	gameIconUrl,
@@ -34,9 +35,10 @@ export async function GET(req: NextRequest) {
 
 	const steamids = refs.map((r) => r.id);
 
-	const [snaps, summaries, ...gamesList] = await Promise.all([
+	const [snaps, summaries, bansMap, ...gamesList] = await Promise.all([
 		db.getAll(...refs),
 		fetchSteamPlayers(steamids),
+		fetchPlayerBans(steamids),
 		...steamids.map((id) => fetchOwnedGames(id)),
 	]);
 
@@ -176,6 +178,7 @@ export async function GET(req: NextRequest) {
 			gameStats: ext.gameStats,
 			bfCache: (prev?.bfCache as SteamPlayerView["bfCache"]) ?? null,
 			osuCache: (prev?.osuCache as SteamPlayerView["osuCache"]) ?? null,
+			bans: bansMap.get(snap.id) ?? null,
 		};
 
 		players.push(player);
@@ -202,6 +205,7 @@ export async function GET(req: NextRequest) {
 				periods: player.periods,
 				achievements: player.achievements,
 				gameStats: player.gameStats,
+				bans: player.bans,
 				totalPlaytime,
 				updatedAt: ts,
 			},
