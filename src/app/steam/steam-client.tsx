@@ -557,7 +557,8 @@ const fInt = (n: number) => int(n);
 const fPct = (n: number) => `${n}%`;
 const fF2 = (n: number) => f2(n);
 
-const gs = (p: SteamPlayerView) => p.gameStats ?? {};
+const gs = (p: SteamPlayerView): NonNullable<SteamPlayerView["gameStats"]> =>
+	(p.gameStats ?? { cs2: null, dota2: null, deadlock: null, rust: null, tf2: null, l4d2: null, pubg: null, payday2: null, gmod: null, apex: null, r6: null }) as NonNullable<SteamPlayerView["gameStats"]>;
 
 const LEADER_GROUPS: { title: string; items: LeaderDef[] }[] = [
 	{
