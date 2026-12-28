@@ -103,7 +103,8 @@ export async function GET(req: NextRequest) {
 			monthMin = 0;
 		for (const d of dailyDocs) {
 			if (d.id === today) continue;
-			const delta = (d.data().delta as number) ?? 0;
+			const data = d.data();
+			const delta = (data.delta as number | undefined) ?? (data.playtime_delta as number | undefined) ?? 0;
 			const date = d.id;
 			monthMin += delta;
 			if (date >= weekAgo) weekMin += delta;
@@ -118,7 +119,11 @@ export async function GET(req: NextRequest) {
 			return d.toISOString().slice(0, 10);
 		});
 		const dailyMap = new Map(
-			dailyDocs.map((d) => [d.id, (d.data().delta as number) ?? 0]),
+			dailyDocs.map((d) => {
+				const data = d.data();
+				const delta = (data.delta as number | undefined) ?? (data.playtime_delta as number | undefined) ?? 0;
+				return [d.id, delta];
+			}),
 		);
 		dailyMap.set(today, todayDelta);
 		const snapshots = last7.map((date) => ({
