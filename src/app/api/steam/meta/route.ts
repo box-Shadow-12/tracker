@@ -9,7 +9,7 @@ const authed = (req: Request) =>
 const validSteamId = (id: unknown): id is string =>
 	typeof id === "string" && /^\d{17}$/.test(id);
 
-const ALLOWED_META_FIELDS = new Set(["pubgName", "apexUid", "r6Name"]);
+const ALLOWED_META_FIELDS = new Set(["pubgName", "apexUid", "apexName", "r6Name", "bfPersonaId"]);
 
 export async function GET(req: Request) {
 	if (!authed(req))

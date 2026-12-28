@@ -163,6 +163,7 @@ export type SteamPlayerView = {
 	periods: { day: number; week: number; month: number };
 	achievements: AchievementStat[];
 	gameStats: GameStats;
+	bfCache: import("@/lib/battlefield").BfStats[] | null;
 };
 
 const STEAM_API = "https://api.steampowered.com";

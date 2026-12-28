@@ -1,15 +1,15 @@
 import { db } from "@/lib/firebase-admin";
+import type { SteamPlayerView } from "@/lib/steam";
 import {
-	fetchSteamPlayers,
-	fetchOwnedGames,
-	fetchSteamLevel,
-	fetchBadges,
 	fetchAchievements,
 	fetchAllGameStats,
+	fetchBadges,
+	fetchOwnedGames,
+	fetchSteamLevel,
+	fetchSteamPlayers,
 	gameIconUrl,
 	saveSteamSnapshot,
 } from "@/lib/steam";
-import type { SteamPlayerView } from "@/lib/steam";
 import { NextRequest, NextResponse } from "next/server";
 
 export const maxDuration = 60;
@@ -21,11 +21,16 @@ export async function GET(req: NextRequest) {
 	const t0 = performance.now();
 	const ts = new Date();
 	const today = ts.toISOString().slice(0, 10);
-	const weekAgo = new Date(Date.now() - 7 * 86400_000).toISOString().slice(0, 10);
-	const monthAgo = new Date(Date.now() - 30 * 86400_000).toISOString().slice(0, 10);
+	const weekAgo = new Date(Date.now() - 7 * 86400_000)
+		.toISOString()
+		.slice(0, 10);
+	const monthAgo = new Date(Date.now() - 30 * 86400_000)
+		.toISOString()
+		.slice(0, 10);
 
 	const refs = await db.collection("steam_players").listDocuments();
-	if (!refs.length) return NextResponse.json({ ts: ts.toISOString(), results: [] });
+	if (!refs.length)
+		return NextResponse.json({ ts: ts.toISOString(), results: [] });
 
 	const steamids = refs.map((r) => r.id);
 
@@ -41,21 +46,29 @@ export async function GET(req: NextRequest) {
 		steamids.map(async (steamid, i) => {
 			const games = gamesList[i] ?? [];
 			const ownedAppids = new Set(games.map((g) => g.appid));
-			const top3 = [...games].sort((a, b) => b.playtime_forever - a.playtime_forever).slice(0, 3);
+			const top3 = [...games]
+				.sort((a, b) => b.playtime_forever - a.playtime_forever)
+				.slice(0, 3);
 			const [level, badges, gameStats, ...achResults] = await Promise.all([
 				fetchSteamLevel(steamid),
 				fetchBadges(steamid),
 				fetchAllGameStats(steamid, ownedAppids),
 				...top3.map((g) => fetchAchievements(steamid, g.appid, g.name)),
 			]);
-			return { level, badges, gameStats, achievements: achResults.filter(Boolean) };
+			return {
+				level,
+				badges,
+				gameStats,
+				achievements: achResults.filter(Boolean),
+			};
 		}),
 	);
 
 	const [dailySnaps, todayDailySnaps] = await Promise.all([
 		Promise.all(
 			refs.map((r) =>
-				r.collection("daily")
+				r
+					.collection("daily")
 					.where("date", ">=", monthAgo)
 					.where("date", "<=", today)
 					.orderBy("date")
@@ -79,10 +92,13 @@ export async function GET(req: NextRequest) {
 		const totalPlaytime = games.reduce((s, g) => s + g.playtime_forever, 0);
 
 		const todaySnap = todayDailySnaps[i];
-		const savedStart = todaySnap.exists ? (todaySnap.data()?.start as number | undefined) : undefined;
+		const savedStart = todaySnap.exists
+			? (todaySnap.data()?.start as number | undefined)
+			: undefined;
 		const dayStart = savedStart ?? totalPlaytime;
 		const todayDelta = Math.max(0, totalPlaytime - dayStart);
-		let weekMin = 0, monthMin = 0;
+		let weekMin = 0,
+			monthMin = 0;
 		for (const d of dailyDocs) {
 			if (d.id === today) continue;
 			const delta = (d.data().delta as number) ?? 0;
@@ -99,7 +115,9 @@ export async function GET(req: NextRequest) {
 			const d = new Date(Date.now() - (6 - k) * 86400_000);
 			return d.toISOString().slice(0, 10);
 		});
-		const dailyMap = new Map(dailyDocs.map((d) => [d.id, (d.data().delta as number) ?? 0]));
+		const dailyMap = new Map(
+			dailyDocs.map((d) => [d.id, (d.data().delta as number) ?? 0]),
+		);
 		dailyMap.set(today, todayDelta);
 		const snapshots = last7.map((date) => ({
 			date,
@@ -109,13 +127,23 @@ export async function GET(req: NextRequest) {
 		const topGames = [...games]
 			.sort((a, b) => b.playtime_forever - a.playtime_forever)
 			.slice(0, 10)
-			.map((g) => ({ appid: g.appid, name: g.name, hours: Math.round((g.playtime_forever / 60) * 10) / 10, icon: gameIconUrl(g.appid, g.img_icon_url) }));
+			.map((g) => ({
+				appid: g.appid,
+				name: g.name,
+				hours: Math.round((g.playtime_forever / 60) * 10) / 10,
+				icon: gameIconUrl(g.appid, g.img_icon_url),
+			}));
 
 		const recentGames = games
 			.filter((g) => (g.playtime_2weeks ?? 0) > 0)
 			.sort((a, b) => (b.playtime_2weeks ?? 0) - (a.playtime_2weeks ?? 0))
 			.slice(0, 10)
-			.map((g) => ({ appid: g.appid, name: g.name, hours: Math.round(((g.playtime_2weeks ?? 0) / 60) * 10) / 10, icon: gameIconUrl(g.appid, g.img_icon_url) }));
+			.map((g) => ({
+				appid: g.appid,
+				name: g.name,
+				hours: Math.round(((g.playtime_2weeks ?? 0) / 60) * 10) / 10,
+				icon: gameIconUrl(g.appid, g.img_icon_url),
+			}));
 
 		const player: SteamPlayerView = {
 			steamid: snap.id,
@@ -124,12 +152,16 @@ export async function GET(req: NextRequest) {
 			profileUrl: summary?.profileurl ?? "",
 			online: summary ? summary.personastate > 0 : false,
 			currentGame: summary?.gameextrainfo ?? null,
-			lastSeen: summary?.lastlogoff ? new Date(summary.lastlogoff * 1000).toISOString() : null,
+			lastSeen: summary?.lastlogoff
+				? new Date(summary.lastlogoff * 1000).toISOString()
+				: null,
 			updatedAt: ts.toISOString(),
 			steamLevel: ext.level,
 			totalXp: ext.badges?.xp ?? null,
 			badgeCount: ext.badges?.count ?? null,
-			accountAge: summary?.timecreated ? new Date(summary.timecreated * 1000).toISOString().slice(0, 10) : null,
+			accountAge: summary?.timecreated
+				? new Date(summary.timecreated * 1000).toISOString().slice(0, 10)
+				: null,
 			totalHours: Math.round(totalPlaytime / 60),
 			gameCount: games.length,
 			topGames,
@@ -142,33 +174,38 @@ export async function GET(req: NextRequest) {
 			},
 			achievements: ext.achievements as SteamPlayerView["achievements"],
 			gameStats: ext.gameStats,
+			bfCache: (prev?.bfCache as SteamPlayerView["bfCache"]) ?? null,
 		};
 
 		players.push(player);
 
-		batch.set(refs[i], {
-			name: player.name,
-			avatar: player.avatar,
-			profileUrl: player.profileUrl,
-			online: player.online,
-			currentGame: player.currentGame,
-			lastLogoff: summary?.lastlogoff ?? null,
-			lastSeen: player.lastSeen,
-			steamLevel: player.steamLevel,
-			totalXp: player.totalXp,
-			badgeCount: player.badgeCount,
-			accountAge: player.accountAge,
-			totalHours: player.totalHours,
-			gameCount: player.gameCount,
-			topGames: player.topGames,
-			recentGames: player.recentGames,
-			snapshots: player.snapshots,
-			periods: player.periods,
-			achievements: player.achievements,
-			gameStats: player.gameStats,
-			totalPlaytime,
-			updatedAt: ts,
-		}, { merge: true });
+		batch.set(
+			refs[i],
+			{
+				name: player.name,
+				avatar: player.avatar,
+				profileUrl: player.profileUrl,
+				online: player.online,
+				currentGame: player.currentGame,
+				lastLogoff: summary?.lastlogoff ?? null,
+				lastSeen: player.lastSeen,
+				steamLevel: player.steamLevel,
+				totalXp: player.totalXp,
+				badgeCount: player.badgeCount,
+				accountAge: player.accountAge,
+				totalHours: player.totalHours,
+				gameCount: player.gameCount,
+				topGames: player.topGames,
+				recentGames: player.recentGames,
+				snapshots: player.snapshots,
+				periods: player.periods,
+				achievements: player.achievements,
+				gameStats: player.gameStats,
+				totalPlaytime,
+				updatedAt: ts,
+			},
+			{ merge: true },
+		);
 		ops++;
 
 		batch.set(refs[i].collection("daily").doc(today), {
@@ -183,5 +220,10 @@ export async function GET(req: NextRequest) {
 	if (ops > 0) await batch.commit();
 	await saveSteamSnapshot(players);
 
-	return NextResponse.json({ ts: ts.toISOString(), wallMs: Math.round(performance.now() - t0), writes: ops, players: players.length });
+	return NextResponse.json({
+		ts: ts.toISOString(),
+		wallMs: Math.round(performance.now() - t0),
+		writes: ops,
+		players: players.length,
+	});
 }

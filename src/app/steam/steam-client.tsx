@@ -1,6 +1,7 @@
 "use client";
 
 import type { ApexStats } from "@/lib/apex";
+import type { BfStats } from "@/lib/battlefield";
 import { clientDb } from "@/lib/firebase-client";
 import type { R6Stats } from "@/lib/r6";
 import type {
@@ -468,6 +469,38 @@ function R6Card({ s }: { s: R6Stats }) {
 	);
 }
 
+function BfCard({ stats }: { stats: BfStats[] }) {
+	const BF_LABEL: Record<string, string> = {
+		bf1: "Battlefield 1",
+		bf4: "Battlefield 4",
+		bfv: "Battlefield V",
+		bf2042: "Battlefield 2042",
+	};
+	return (
+		<>
+			{stats.map((s) => (
+				<div key={s.game} className="mt-3 first:mt-0">
+					<p className="mb-1.5 text-[11px] text-zinc-500">{BF_LABEL[s.game] ?? s.game}</p>
+					<Grid>
+						<Mini label="Убийств" value={int(s.kills)} />
+						<Mini label="Смертей" value={int(s.deaths)} />
+						<Mini label="K/D" value={f2(s.kd)} />
+						<Mini label="Побед" value={int(s.wins)} />
+						<Mini label="Поражений" value={int(s.losses)} />
+						<Mini label="Винрейт" value={s.winPercent != null ? `${f1(s.winPercent)}%` : "—"} />
+						<Mini label="Часов" value={s.secondsPlayed ? `${f1(s.secondsPlayed / 3600)} ч` : "—"} />
+						<Mini label="Точность" value={s.accuracy != null ? `${f1(s.accuracy)}%` : "—"} />
+						<Mini label="HS%" value={s.headshotPct != null ? `${f1(s.headshotPct)}%` : "—"} />
+						<Mini label="Ранг" value={s.rankName || String(s.rank)} />
+						<Mini label="Серия" value={int(s.highestKillStreak)} />
+						<Mini label="Раундов" value={int(s.roundsPlayed)} />
+					</Grid>
+				</div>
+			))}
+		</>
+	);
+}
+
 function Bone({ className }: { className: string }) {
 	return (
 		<div className={`animate-pulse rounded bg-white/[0.06] ${className}`} />
@@ -581,6 +614,14 @@ const gs = (p: SteamPlayerView): NonNullable<SteamPlayerView["gameStats"]> =>
 		apex: null,
 		r6: null,
 	}) as NonNullable<SteamPlayerView["gameStats"]>;
+
+const bfStat = (p: SteamPlayerView, game: string, get: (s: BfStats) => number | null | undefined): number | null => {
+	const cache = p.bfCache as Record<string, BfStats> | BfStats[] | null | undefined;
+	if (!cache) return null;
+	const s = Array.isArray(cache) ? cache.find((x) => x.game === game) : cache[game];
+	if (!s) return null;
+	return get(s) ?? null;
+};
 
 const LEADER_GROUPS: { title: string; items: LeaderDef[] }[] = [
 	{
@@ -770,6 +811,23 @@ const LEADER_GROUPS: { title: string; items: LeaderDef[] }[] = [
 						: null,
 				fmt: fPct,
 			},
+		],
+	},
+	{
+		title: "Battlefield",
+		items: [
+			{ label: "BF1 · K/D", get: (p) => bfStat(p, "bf1", (s) => s.kd), fmt: fF2 },
+			{ label: "BF1 · Убийств", get: (p) => bfStat(p, "bf1", (s) => s.kills || null), fmt: fInt },
+			{ label: "BF1 · Часов", get: (p) => bfStat(p, "bf1", (s) => s.secondsPlayed ? s.secondsPlayed / 3600 : null), fmt: fHours },
+			{ label: "BF1 · Винрейт", get: (p) => bfStat(p, "bf1", (s) => s.winPercent), fmt: (n) => `${f1(n)}%` },
+			{ label: "BF4 · K/D", get: (p) => bfStat(p, "bf4", (s) => s.kd), fmt: fF2 },
+			{ label: "BF4 · Убийств", get: (p) => bfStat(p, "bf4", (s) => s.kills || null), fmt: fInt },
+			{ label: "BF4 · Часов", get: (p) => bfStat(p, "bf4", (s) => s.secondsPlayed ? s.secondsPlayed / 3600 : null), fmt: fHours },
+			{ label: "BF4 · Винрейт", get: (p) => bfStat(p, "bf4", (s) => s.winPercent), fmt: (n) => `${f1(n)}%` },
+			{ label: "BFV · K/D", get: (p) => bfStat(p, "bfv", (s) => s.kd), fmt: fF2 },
+			{ label: "BFV · Убийств", get: (p) => bfStat(p, "bfv", (s) => s.kills || null), fmt: fInt },
+			{ label: "BF2042 · K/D", get: (p) => bfStat(p, "bf2042", (s) => s.kd), fmt: fF2 },
+			{ label: "BF2042 · Убийств", get: (p) => bfStat(p, "bf2042", (s) => s.kills || null), fmt: fInt },
 		],
 	},
 ];
@@ -1033,6 +1091,17 @@ function PlayerCard({
 						<R6Card s={gs.r6} />
 					</Section>
 				)}
+				{(() => {
+					const cache = p.bfCache as Record<string, BfStats> | BfStats[] | null | undefined;
+					if (!cache) return null;
+					const list: BfStats[] = Array.isArray(cache) ? cache : Object.values(cache);
+					if (!list.length) return null;
+					return (
+						<Section title="Battlefield · статистика">
+							<BfCard stats={list} />
+						</Section>
+					);
+				})()}
 
 				{p.achievements?.length > 0 && (
 					<Section title="Достижения · топ игры">
