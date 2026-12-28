@@ -475,6 +475,7 @@ function BfCard({ stats }: { stats: BfStats[] }) {
 		bf4: "Battlefield 4",
 		bfv: "Battlefield V",
 		bf2042: "Battlefield 2042",
+		bf6: "Battlefield 6",
 	};
 	return (
 		<>
@@ -828,6 +829,10 @@ const LEADER_GROUPS: { title: string; items: LeaderDef[] }[] = [
 			{ label: "BFV · Убийств", get: (p) => bfStat(p, "bfv", (s) => s.kills || null), fmt: fInt },
 			{ label: "BF2042 · K/D", get: (p) => bfStat(p, "bf2042", (s) => s.kd), fmt: fF2 },
 			{ label: "BF2042 · Убийств", get: (p) => bfStat(p, "bf2042", (s) => s.kills || null), fmt: fInt },
+			{ label: "BF6 · K/D", get: (p) => bfStat(p, "bf6", (s) => s.kd), fmt: fF2 },
+			{ label: "BF6 · Убийств", get: (p) => bfStat(p, "bf6", (s) => s.kills || null), fmt: fInt },
+			{ label: "BF6 · Часов", get: (p) => bfStat(p, "bf6", (s) => s.secondsPlayed ? s.secondsPlayed / 3600 : null), fmt: fHours },
+			{ label: "BF6 · Винрейт", get: (p) => bfStat(p, "bf6", (s) => s.winPercent), fmt: (n) => `${f1(n)}%` },
 		],
 	},
 ];

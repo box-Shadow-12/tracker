@@ -123,7 +123,7 @@ export async function searchBfPersona(name: string): Promise<BfPersona | null> {
 	}
 }
 
-const GAMES = ["bf1", "bf4", "bfv", "bf2042"] as const;
+const GAMES = ["bf1", "bf4", "bfv", "bf2042", "bf6"] as const;
 export type BfGame = (typeof GAMES)[number];
 
 export async function fetchBfStats(personaId: string): Promise<Partial<Record<BfGame, BfStats>>> {
