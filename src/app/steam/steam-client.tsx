@@ -533,8 +533,8 @@ function Skeleton() {
 							))}
 						</div>
 						<div className="mt-4 flex h-8 items-end gap-1">
-							{[0, 1, 2, 3, 4, 5, 6].map((j) => (
-								<Bone key={j} className="flex-1" style={{ height: `${30 + Math.random() * 70}%` }} />
+							{[70, 40, 90, 55, 80, 30, 65].map((h, j) => (
+								<div key={j} className="flex-1 animate-pulse rounded bg-white/[0.06]" style={{ height: `${h}%` }} />
 							))}
 						</div>
 						<Bone className="mt-3 h-6 w-full rounded" />
