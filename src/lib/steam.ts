@@ -635,30 +635,40 @@ export async function fetchAllGameStats(
 	});
 
 	let pubgName: string | null = null;
-	let apexName: string | null = null;
-	let r6Name: string | null = null;
 	try {
 		const metaSnap = await db.collection("steam_players").doc(steamid).get();
 		pubgName = (metaSnap.data()?.pubgName as string | undefined) ?? null;
-		apexName = (metaSnap.data()?.apexUid as string | undefined) ?? (metaSnap.data()?.apexName as string | undefined) ?? null;
-		r6Name = (metaSnap.data()?.r6Name as string | undefined) ?? null;
-	} catch {}
+		const apexCache = (metaSnap.data()?.apexCache as import("@/lib/apex").ApexStats | undefined) ?? null;
+		const r6Cache = (metaSnap.data()?.r6Cache as import("@/lib/r6").R6Stats | undefined) ?? null;
 
-	const [cs2, dota2, deadlock, rust, tf2, l4d2, pubg, payday2, gmod, apex, r6] =
-		await Promise.all([
-			has(APPIDS.CS2) ? fetchCS2Stats(steamid) : null,
-			fetchDota2Stats(steamid),
-			fetchDeadlockStats(steamid),
-			has(APPIDS.RUST) ? fetchRustStats(steamid) : null,
-			has(APPIDS.TF2) ? fetchTF2Stats(steamid) : null,
-			has(APPIDS.L4D2) ? fetchL4D2Stats(steamid) : null,
-			pubgName ? fetchPUBGStats(pubgName) : null,
-			has(APPIDS.PAYDAY2) ? fetchPayday2Stats(steamid) : null,
-			has(APPIDS.GMOD) ? fetchGModStats(steamid) : null,
-			apexName ? fetchApexStats(apexName) : null,
-			r6Name ? fetchR6Stats(r6Name) : null,
-		]);
-	return { cs2, dota2, deadlock, rust, tf2, l4d2, pubg, payday2, gmod, apex, r6 };
+		const [cs2, dota2, deadlock, rust, tf2, l4d2, pubg, payday2, gmod] =
+			await Promise.all([
+				has(APPIDS.CS2) ? fetchCS2Stats(steamid) : null,
+				fetchDota2Stats(steamid),
+				fetchDeadlockStats(steamid),
+				has(APPIDS.RUST) ? fetchRustStats(steamid) : null,
+				has(APPIDS.TF2) ? fetchTF2Stats(steamid) : null,
+				has(APPIDS.L4D2) ? fetchL4D2Stats(steamid) : null,
+				pubgName ? fetchPUBGStats(pubgName) : null,
+				has(APPIDS.PAYDAY2) ? fetchPayday2Stats(steamid) : null,
+				has(APPIDS.GMOD) ? fetchGModStats(steamid) : null,
+			]);
+		return { cs2, dota2, deadlock, rust, tf2, l4d2, pubg, payday2, gmod, apex: apexCache, r6: r6Cache };
+	} catch {
+		const [cs2, dota2, deadlock, rust, tf2, l4d2, pubg, payday2, gmod] =
+			await Promise.all([
+				has(APPIDS.CS2) ? fetchCS2Stats(steamid) : null,
+				fetchDota2Stats(steamid),
+				fetchDeadlockStats(steamid),
+				has(APPIDS.RUST) ? fetchRustStats(steamid) : null,
+				has(APPIDS.TF2) ? fetchTF2Stats(steamid) : null,
+				has(APPIDS.L4D2) ? fetchL4D2Stats(steamid) : null,
+				null,
+				has(APPIDS.PAYDAY2) ? fetchPayday2Stats(steamid) : null,
+				has(APPIDS.GMOD) ? fetchGModStats(steamid) : null,
+			]);
+		return { cs2, dota2, deadlock, rust, tf2, l4d2, pubg, payday2, gmod, apex: null, r6: null };
+	}
 }
 
 export function gameIconUrl(appid: number, hash: string) {
