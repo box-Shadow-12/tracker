@@ -1,8 +1,8 @@
 "use client";
 
-import type { GearValuation } from "@/lib/stalcraft-sessions";
 import type { PeriodKey, PlayerView, Totals } from "@/lib/dashboard";
 import { clientDb } from "@/lib/firebase-client";
+import type { GearValuation } from "@/lib/stalcraft-sessions";
 import { doc, onSnapshot } from "firebase/firestore";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
@@ -23,8 +23,8 @@ const RANKS: Record<string, string> = {
 const ALLIANCES: Record<string, string> = {
 	duty: "Долг",
 	freedom: "Свобода",
-	stalker: "Сталкеры",
-	bandit: "Бандиты",
+	stalkers: "Сталкеры",
+	bandits: "Бандиты",
 	merc: "Наёмники",
 };
 
@@ -1102,11 +1102,20 @@ function AllStats({ life }: { life: Totals }) {
 }
 
 function GearBlock({ gear }: { gear: GearValuation }) {
-	const rows: { label: string; itemId: string | null; price: number | null }[] = [
-		{ label: "Броня", itemId: gear.armorItemId, price: gear.armorPrice },
-		{ label: "Оружие (осн.)", itemId: gear.primaryWeaponItemId, price: gear.primaryPrice },
-		{ label: "Оружие (доп.)", itemId: gear.secondaryWeaponItemId, price: gear.secondaryPrice },
-	];
+	const rows: { label: string; itemId: string | null; price: number | null }[] =
+		[
+			{ label: "Броня", itemId: gear.armorItemId, price: gear.armorPrice },
+			{
+				label: "Оружие (осн.)",
+				itemId: gear.primaryWeaponItemId,
+				price: gear.primaryPrice,
+			},
+			{
+				label: "Оружие (доп.)",
+				itemId: gear.secondaryWeaponItemId,
+				price: gear.secondaryPrice,
+			},
+		];
 	const hasAny = rows.some((r) => r.itemId);
 	if (!hasAny) return null;
 
@@ -1122,9 +1131,15 @@ function GearBlock({ gear }: { gear: GearValuation }) {
 				{rows.map((r) => {
 					if (!r.itemId) return null;
 					return (
-						<div key={r.label} className="flex items-center justify-between gap-2 text-xs">
+						<div
+							key={r.label}
+							className="flex items-center justify-between gap-2 text-xs"
+						>
 							<span className="text-zinc-500">{r.label}</span>
-							<span className="font-mono text-[10px] text-zinc-600 truncate max-w-[80px]" title={r.itemId}>
+							<span
+								className="font-mono text-[10px] text-zinc-600 truncate max-w-[80px]"
+								title={r.itemId}
+							>
 								{r.itemId}
 							</span>
 							<span className="shrink-0 tabular-nums text-zinc-300">
@@ -1135,7 +1150,12 @@ function GearBlock({ gear }: { gear: GearValuation }) {
 				})}
 			</div>
 			<p className="mt-2 text-[10px] text-zinc-700">
-				Цены с аукциона · обновлено {new Date(gear.fetchedAt).toLocaleString("ru-RU", { timeZone: "Europe/Moscow", dateStyle: "short", timeStyle: "short" })}
+				Цены с аукциона · обновлено{" "}
+				{new Date(gear.fetchedAt).toLocaleString("ru-RU", {
+					timeZone: "Europe/Moscow",
+					dateStyle: "short",
+					timeStyle: "short",
+				})}
 			</p>
 		</div>
 	);
