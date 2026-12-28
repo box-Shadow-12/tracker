@@ -1,6 +1,8 @@
 "use client";
 
+import type { ApexStats } from "@/lib/apex";
 import { clientDb } from "@/lib/firebase-client";
+import type { R6Stats } from "@/lib/r6";
 import type {
 	AchievementStat,
 	CS2Stats,
@@ -14,8 +16,6 @@ import type {
 	SteamPlayerView,
 	TF2Stats,
 } from "@/lib/steam";
-import type { ApexStats } from "@/lib/apex";
-import type { R6Stats } from "@/lib/r6";
 import { doc, onSnapshot } from "firebase/firestore";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
@@ -353,7 +353,8 @@ function GModCard({ s }: { s: GarrysMod }) {
 	);
 }
 
-function ApexCard({ s }: { s: ApexStats }) {	const topLegends = [...s.legends]
+function ApexCard({ s }: { s: ApexStats }) {
+	const topLegends = [...s.legends]
 		.sort((a, b) => (b.kills ?? 0) - (a.kills ?? 0))
 		.slice(0, 5);
 	const maxKills = Math.max(1, ...topLegends.map((l) => l.kills ?? 0));
@@ -365,23 +366,28 @@ function ApexCard({ s }: { s: ApexStats }) {	const topLegends = [...s.legends]
 				<Mini label="K/D" value={s.kd != null ? s.kd.toFixed(2) : "—"} />
 				{s.rank && (
 					<>
-						<Mini label="Ранг" value={`${s.rank.rankName}${s.rank.rankDiv ? ` ${s.rank.rankDiv}` : ""}`} />
+						<Mini
+							label="Ранг"
+							value={`${s.rank.rankName}${s.rank.rankDiv ? ` ${s.rank.rankDiv}` : ""}`}
+						/>
 						<Mini label="RP" value={int(s.rank.rankScore)} />
 					</>
 				)}
-				{s.selectedLegend && (
-					<Mini label="Легенда" value={s.selectedLegend} />
-				)}
+				{s.selectedLegend && <Mini label="Легенда" value={s.selectedLegend} />}
 				{s.wins != null && <Mini label="Побед" value={int(s.wins)} />}
 				{s.damage != null && <Mini label="Урон" value={int(s.damage)} />}
 			</Grid>
 			{topLegends.length > 0 && (
 				<div className="mt-3">
-					<p className="mb-1.5 text-[11px] text-zinc-500">Топ легенды · убийства</p>
+					<p className="mb-1.5 text-[11px] text-zinc-500">
+						Топ легенды · убийства
+					</p>
 					<div className="space-y-1.5">
 						{topLegends.map((l) => (
 							<div key={l.name} className="flex items-center gap-2 text-xs">
-								<span className="w-24 shrink-0 truncate text-zinc-400">{l.name}</span>
+								<span className="w-24 shrink-0 truncate text-zinc-400">
+									{l.name}
+								</span>
 								<div className="h-1.5 flex-1 rounded-full bg-white/[0.05]">
 									<div
 										className="h-full rounded-full bg-orange-500/70"
@@ -406,11 +412,19 @@ function R6Card({ s }: { s: R6Stats }) {
 		<>
 			<Grid>
 				<Mini label="Уровень" value={int(s.level)} />
-				<Mini label="K/D" value={s.allTimeKd != null ? s.allTimeKd.toFixed(2) : "—"} />
+				<Mini
+					label="K/D"
+					value={s.allTimeKd != null ? s.allTimeKd.toFixed(2) : "—"}
+				/>
 				<Mini label="HS%" value={`${s.hsPercent.toFixed(1)}%`} />
 				<Mini label="Убийств" value={int(s.allTimeKills)} />
 				<Mini label="Матчей" value={int(s.allTimeMatches)} />
-				<Mini label="Винрейт" value={s.allTimeWr != null ? `${Math.round(s.allTimeWr * 100)}%` : "—"} />
+				<Mini
+					label="Винрейт"
+					value={
+						s.allTimeWr != null ? `${Math.round(s.allTimeWr * 100)}%` : "—"
+					}
+				/>
 				{s.currentRank && (
 					<>
 						<Mini label="Ранг" value={s.currentRank.rank.replace(/-/g, " ")} />
@@ -419,8 +433,14 @@ function R6Card({ s }: { s: R6Stats }) {
 				)}
 				{s.currentSeasonRanked && (
 					<>
-						<Mini label="Матчей (сезон)" value={int(s.currentSeasonRanked.matches)} />
-						<Mini label="KD (сезон)" value={s.currentSeasonRanked.kd.toFixed(2)} />
+						<Mini
+							label="Матчей (сезон)"
+							value={int(s.currentSeasonRanked.matches)}
+						/>
+						<Mini
+							label="KD (сезон)"
+							value={s.currentSeasonRanked.kd.toFixed(2)}
+						/>
 					</>
 				)}
 			</Grid>
@@ -429,9 +449,16 @@ function R6Card({ s }: { s: R6Stats }) {
 					<p className="mb-1.5 text-[11px] text-zinc-500">Ранги по сезонам</p>
 					<div className="space-y-1 text-xs">
 						{seasons.map((r) => (
-							<div key={r.season} className="flex items-center justify-between gap-2">
-								<span className="text-zinc-500">{r.season.replace(/-/g, " ")}</span>
-								<span className="tabular-nums text-zinc-300">{r.rank.replace(/-/g, " ")} · {int(r.rankPoints)} RP</span>
+							<div
+								key={r.season}
+								className="flex items-center justify-between gap-2"
+							>
+								<span className="text-zinc-500">
+									{r.season.replace(/-/g, " ")}
+								</span>
+								<span className="tabular-nums text-zinc-300">
+									{r.rank.replace(/-/g, " ")} · {int(r.rankPoints)} RP
+								</span>
 							</div>
 						))}
 					</div>
@@ -666,12 +693,35 @@ const LEADER_GROUPS: { title: string; items: LeaderDef[] }[] = [
 		title: "Rainbow Six Siege",
 		items: [
 			{ label: "K/D", get: (p) => gs(p).r6?.allTimeKd ?? null, fmt: fF2 },
-			{ label: "Убийств", get: (p) => gs(p).r6?.allTimeKills ?? null, fmt: fInt },
-			{ label: "Матчей", get: (p) => gs(p).r6?.allTimeMatches ?? null, fmt: fInt },
+			{
+				label: "Убийств",
+				get: (p) => gs(p).r6?.allTimeKills ?? null,
+				fmt: fInt,
+			},
+			{
+				label: "Матчей",
+				get: (p) => gs(p).r6?.allTimeMatches ?? null,
+				fmt: fInt,
+			},
 			{ label: "Уровень", get: (p) => gs(p).r6?.level ?? null, fmt: fInt },
-			{ label: "HS%", get: (p) => gs(p).r6?.hsPercent ?? null, fmt: (n) => `${n.toFixed(1)}%` },
-			{ label: "Ранг (RP)", get: (p) => gs(p).r6?.currentRank?.rankPoints ?? null, fmt: fInt },
-			{ label: "Винрейт", get: (p) => gs(p).r6?.allTimeWr != null ? Math.round(gs(p).r6!.allTimeWr! * 100) : null, fmt: fPct },
+			{
+				label: "HS%",
+				get: (p) => gs(p).r6?.hsPercent ?? null,
+				fmt: (n) => `${n.toFixed(1)}%`,
+			},
+			{
+				label: "Ранг (RP)",
+				get: (p) => gs(p).r6?.currentRank?.rankPoints ?? null,
+				fmt: fInt,
+			},
+			{
+				label: "Винрейт",
+				get: (p) =>
+					gs(p).r6?.allTimeWr != null
+						? Math.round(gs(p).r6!.allTimeWr! * 100)
+						: null,
+				fmt: fPct,
+			},
 		],
 	},
 ];
@@ -937,7 +987,7 @@ function PlayerCard({
 			)}
 
 			{p.recentGames.length > 0 && (
-				<Section title="За 2 недели" open>
+				<Section title="За 2 недели">
 					<BarList
 						items={p.recentGames.map((g) => ({
 							label: g.name,
