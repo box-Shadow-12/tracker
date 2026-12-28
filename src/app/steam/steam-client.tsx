@@ -2,8 +2,8 @@
 
 import type { ApexStats } from "@/lib/apex";
 import type { BfStats } from "@/lib/battlefield";
-import type { OsuStats } from "@/lib/osu";
 import { clientDb } from "@/lib/firebase-client";
+import type { OsuStats } from "@/lib/osu";
 import type { R6Stats } from "@/lib/r6";
 import type {
 	AchievementStat,
@@ -473,14 +473,29 @@ function R6Card({ s }: { s: R6Stats }) {
 function OsuCard({ s }: { s: OsuStats }) {
 	return (
 		<Grid>
-			<Mini label="Глобальный ранк" value={s.globalRank != null ? `#${int(s.globalRank)}` : "—"} />
-			<Mini label="Страновой ранк" value={s.countryRank != null ? `#${int(s.countryRank)}` : "—"} />
+			<Mini
+				label="Глобальный ранк"
+				value={s.globalRank != null ? `#${int(s.globalRank)}` : "—"}
+			/>
+			<Mini
+				label="Страновой ранк"
+				value={s.countryRank != null ? `#${int(s.countryRank)}` : "—"}
+			/>
 			<Mini label="PP" value={s.pp != null ? `${int(s.pp)}pp` : "—"} />
-			<Mini label="Точность" value={s.accuracy != null ? `${s.accuracy.toFixed(2)}%` : "—"} />
+			<Mini
+				label="Точность"
+				value={s.accuracy != null ? `${s.accuracy.toFixed(2)}%` : "—"}
+			/>
 			<Mini label="Уровень" value={int(s.level)} />
 			<Mini label="Сыграно карт" value={int(s.playCount)} />
-			<Mini label="Часов" value={s.playTime ? `${f1(s.playTime / 3600)} ч` : "—"} />
-			<Mini label="Макс. комбо" value={s.maxCombo != null ? int(s.maxCombo) : "—"} />
+			<Mini
+				label="Часов"
+				value={s.playTime ? `${f1(s.playTime / 3600)} ч` : "—"}
+			/>
+			<Mini
+				label="Макс. комбо"
+				value={s.maxCombo != null ? int(s.maxCombo) : "—"}
+			/>
 			<Mini label="SS" value={int(s.rankSs + s.rankSsh)} />
 			<Mini label="S" value={int(s.rankS + s.rankSh)} />
 			<Mini label="A" value={int(s.rankA)} />
@@ -488,7 +503,6 @@ function OsuCard({ s }: { s: OsuStats }) {
 		</Grid>
 	);
 }
-
 
 function BfCard({ stats }: { stats: BfStats[] }) {
 	const BF_LABEL: Record<string, string> = {
@@ -502,17 +516,31 @@ function BfCard({ stats }: { stats: BfStats[] }) {
 		<>
 			{stats.map((s) => (
 				<div key={s.game} className="mt-3 first:mt-0">
-					<p className="mb-1.5 text-[11px] text-zinc-500">{BF_LABEL[s.game] ?? s.game}</p>
+					<p className="mb-1.5 text-[11px] text-zinc-500">
+						{BF_LABEL[s.game] ?? s.game}
+					</p>
 					<Grid>
 						<Mini label="Убийств" value={int(s.kills)} />
 						<Mini label="Смертей" value={int(s.deaths)} />
 						<Mini label="K/D" value={f2(s.kd)} />
 						<Mini label="Побед" value={int(s.wins)} />
 						<Mini label="Поражений" value={int(s.losses)} />
-						<Mini label="Винрейт" value={s.winPercent != null ? `${f1(s.winPercent)}%` : "—"} />
-						<Mini label="Часов" value={s.secondsPlayed ? `${f1(s.secondsPlayed / 3600)} ч` : "—"} />
-						<Mini label="Точность" value={s.accuracy != null ? `${f1(s.accuracy)}%` : "—"} />
-						<Mini label="HS%" value={s.headshotPct != null ? `${f1(s.headshotPct)}%` : "—"} />
+						<Mini
+							label="Винрейт"
+							value={s.winPercent != null ? `${f1(s.winPercent)}%` : "—"}
+						/>
+						<Mini
+							label="Часов"
+							value={s.secondsPlayed ? `${f1(s.secondsPlayed / 3600)} ч` : "—"}
+						/>
+						<Mini
+							label="Точность"
+							value={s.accuracy != null ? `${f1(s.accuracy)}%` : "—"}
+						/>
+						<Mini
+							label="HS%"
+							value={s.headshotPct != null ? `${f1(s.headshotPct)}%` : "—"}
+						/>
 						<Mini label="Ранг" value={s.rankName || String(s.rank)} />
 						<Mini label="Серия" value={int(s.highestKillStreak)} />
 						<Mini label="Раундов" value={int(s.roundsPlayed)} />
@@ -637,10 +665,17 @@ const gs = (p: SteamPlayerView): NonNullable<SteamPlayerView["gameStats"]> =>
 		r6: null,
 	}) as NonNullable<SteamPlayerView["gameStats"]>;
 
-const bfStat = (p: SteamPlayerView, game: string, get: (s: BfStats) => number | null | undefined): number | null => {
-	const cache = p.bfCache as Record<string, BfStats> | BfStats[] | null | undefined;
+const bfStat = (
+	p: SteamPlayerView,
+	game: string,
+	get: (s: BfStats) => number | null | undefined,
+): number | null => {
+	const cache = p.bfCache as
+		Record<string, BfStats> | BfStats[] | null | undefined;
 	if (!cache) return null;
-	const s = Array.isArray(cache) ? cache.find((x) => x.game === game) : cache[game];
+	const s = Array.isArray(cache)
+		? cache.find((x) => x.game === game)
+		: cache[game];
 	if (!s) return null;
 	return get(s) ?? null;
 };
@@ -838,33 +873,134 @@ const LEADER_GROUPS: { title: string; items: LeaderDef[] }[] = [
 	{
 		title: "osu!",
 		items: [
-			{ label: "PP", get: (p) => (p.osuCache as OsuStats | null)?.pp ?? null, fmt: (n) => `${int(n)}pp` },
-			{ label: "Глобальный ранк", get: (p) => (p.osuCache as OsuStats | null)?.globalRank ?? null, fmt: (n) => `#${int(n)}`, asc: true },
-			{ label: "Точность", get: (p) => (p.osuCache as OsuStats | null)?.accuracy ?? null, fmt: (n) => `${n.toFixed(2)}%` },
-			{ label: "Сыграно карт", get: (p) => (p.osuCache as OsuStats | null)?.playCount ?? null, fmt: fInt },
-			{ label: "Уровень", get: (p) => (p.osuCache as OsuStats | null)?.level ?? null, fmt: fInt },
-			{ label: "SS", get: (p) => { const o = p.osuCache as OsuStats | null; return o ? o.rankSs + o.rankSsh : null; }, fmt: fInt },
+			{
+				label: "PP",
+				get: (p) => (p.osuCache as OsuStats | null)?.pp ?? null,
+				fmt: (n) => `${int(n)}pp`,
+			},
+			{
+				label: "Глобальный ранк",
+				get: (p) => (p.osuCache as OsuStats | null)?.globalRank ?? null,
+				fmt: (n) => `#${int(n)}`,
+				asc: true,
+			},
+			{
+				label: "Точность",
+				get: (p) => (p.osuCache as OsuStats | null)?.accuracy ?? null,
+				fmt: (n) => `${n.toFixed(2)}%`,
+			},
+			{
+				label: "Сыграно карт",
+				get: (p) => (p.osuCache as OsuStats | null)?.playCount ?? null,
+				fmt: fInt,
+			},
+			{
+				label: "Уровень",
+				get: (p) => (p.osuCache as OsuStats | null)?.level ?? null,
+				fmt: fInt,
+			},
+			{
+				label: "SS",
+				get: (p) => {
+					const o = p.osuCache as OsuStats | null;
+					return o ? o.rankSs + o.rankSsh : null;
+				},
+				fmt: fInt,
+			},
 		],
 	},
 	{
 		title: "Battlefield",
 		items: [
-			{ label: "BF1 · K/D", get: (p) => bfStat(p, "bf1", (s) => s.kd), fmt: fF2 },
-			{ label: "BF1 · Убийств", get: (p) => bfStat(p, "bf1", (s) => s.kills || null), fmt: fInt },
-			{ label: "BF1 · Часов", get: (p) => bfStat(p, "bf1", (s) => s.secondsPlayed ? s.secondsPlayed / 3600 : null), fmt: fHours },
-			{ label: "BF1 · Винрейт", get: (p) => bfStat(p, "bf1", (s) => s.winPercent), fmt: (n) => `${f1(n)}%` },
-			{ label: "BF4 · K/D", get: (p) => bfStat(p, "bf4", (s) => s.kd), fmt: fF2 },
-			{ label: "BF4 · Убийств", get: (p) => bfStat(p, "bf4", (s) => s.kills || null), fmt: fInt },
-			{ label: "BF4 · Часов", get: (p) => bfStat(p, "bf4", (s) => s.secondsPlayed ? s.secondsPlayed / 3600 : null), fmt: fHours },
-			{ label: "BF4 · Винрейт", get: (p) => bfStat(p, "bf4", (s) => s.winPercent), fmt: (n) => `${f1(n)}%` },
-			{ label: "BFV · K/D", get: (p) => bfStat(p, "bfv", (s) => s.kd), fmt: fF2 },
-			{ label: "BFV · Убийств", get: (p) => bfStat(p, "bfv", (s) => s.kills || null), fmt: fInt },
-			{ label: "BF2042 · K/D", get: (p) => bfStat(p, "bf2042", (s) => s.kd), fmt: fF2 },
-			{ label: "BF2042 · Убийств", get: (p) => bfStat(p, "bf2042", (s) => s.kills || null), fmt: fInt },
-			{ label: "BF6 · K/D", get: (p) => bfStat(p, "bf6", (s) => s.kd), fmt: fF2 },
-			{ label: "BF6 · Убийств", get: (p) => bfStat(p, "bf6", (s) => s.kills || null), fmt: fInt },
-			{ label: "BF6 · Часов", get: (p) => bfStat(p, "bf6", (s) => s.secondsPlayed ? s.secondsPlayed / 3600 : null), fmt: fHours },
-			{ label: "BF6 · Винрейт", get: (p) => bfStat(p, "bf6", (s) => s.winPercent), fmt: (n) => `${f1(n)}%` },
+			{
+				label: "BF1 · K/D",
+				get: (p) => bfStat(p, "bf1", (s) => s.kd),
+				fmt: fF2,
+			},
+			{
+				label: "BF1 · Убийств",
+				get: (p) => bfStat(p, "bf1", (s) => s.kills || null),
+				fmt: fInt,
+			},
+			{
+				label: "BF1 · Часов",
+				get: (p) =>
+					bfStat(p, "bf1", (s) =>
+						s.secondsPlayed ? s.secondsPlayed / 3600 : null,
+					),
+				fmt: fHours,
+			},
+			{
+				label: "BF1 · Винрейт",
+				get: (p) => bfStat(p, "bf1", (s) => s.winPercent),
+				fmt: (n) => `${f1(n)}%`,
+			},
+			{
+				label: "BF4 · K/D",
+				get: (p) => bfStat(p, "bf4", (s) => s.kd),
+				fmt: fF2,
+			},
+			{
+				label: "BF4 · Убийств",
+				get: (p) => bfStat(p, "bf4", (s) => s.kills || null),
+				fmt: fInt,
+			},
+			{
+				label: "BF4 · Часов",
+				get: (p) =>
+					bfStat(p, "bf4", (s) =>
+						s.secondsPlayed ? s.secondsPlayed / 3600 : null,
+					),
+				fmt: fHours,
+			},
+			{
+				label: "BF4 · Винрейт",
+				get: (p) => bfStat(p, "bf4", (s) => s.winPercent),
+				fmt: (n) => `${f1(n)}%`,
+			},
+			{
+				label: "BFV · K/D",
+				get: (p) => bfStat(p, "bfv", (s) => s.kd),
+				fmt: fF2,
+			},
+			{
+				label: "BFV · Убийств",
+				get: (p) => bfStat(p, "bfv", (s) => s.kills || null),
+				fmt: fInt,
+			},
+			{
+				label: "BF2042 · K/D",
+				get: (p) => bfStat(p, "bf2042", (s) => s.kd),
+				fmt: fF2,
+			},
+			{
+				label: "BF2042 · Убийств",
+				get: (p) => bfStat(p, "bf2042", (s) => s.kills || null),
+				fmt: fInt,
+			},
+			{
+				label: "BF6 · K/D",
+				get: (p) => bfStat(p, "bf6", (s) => s.kd),
+				fmt: fF2,
+			},
+			{
+				label: "BF6 · Убийств",
+				get: (p) => bfStat(p, "bf6", (s) => s.kills || null),
+				fmt: fInt,
+			},
+			{
+				label: "BF6 · Часов",
+				get: (p) =>
+					bfStat(p, "bf6", (s) =>
+						s.secondsPlayed ? s.secondsPlayed / 3600 : null,
+					),
+				fmt: fHours,
+			},
+			{
+				label: "BF6 · Винрейт",
+				get: (p) => bfStat(p, "bf6", (s) => s.winPercent),
+				fmt: (n) => `${f1(n)}%`,
+			},
 		],
 	},
 ];
@@ -997,9 +1133,18 @@ function PlayerCard({
 							{(() => {
 								const b = p.bans as import("@/lib/steam").SteamBans | null;
 								if (!b || (!b.vacBanned && !b.gameBanned)) return null;
-								return <span className="shrink-0 rounded bg-red-500/20 px-1 py-0.5 text-[10px] text-red-400">VAC</span>;
+								return (
+									<span className="shrink-0 rounded bg-red-500/20 px-1 py-0.5 text-[10px] text-red-400">
+										VAC
+									</span>
+								);
 							})()}
-							<a href={`/steam/${p.steamid}`} className="shrink-0 text-[10px] text-zinc-600 hover:text-zinc-400">профиль →</a>
+							<a
+								href={`/steam/${p.steamid}`}
+								className="shrink-0 text-[10px] text-zinc-600 hover:text-zinc-400"
+							>
+								профиль →
+							</a>
 						</div>
 						{p.currentGame ? (
 							<p className="truncate text-xs text-zinc-500"> {p.currentGame}</p>
@@ -1135,9 +1280,12 @@ function PlayerCard({
 					</Section>
 				)}
 				{(() => {
-					const cache = p.bfCache as Record<string, BfStats> | BfStats[] | null | undefined;
+					const cache = p.bfCache as
+						Record<string, BfStats> | BfStats[] | null | undefined;
 					if (!cache) return null;
-					const list: BfStats[] = Array.isArray(cache) ? cache : Object.values(cache);
+					const list: BfStats[] = Array.isArray(cache)
+						? cache
+						: Object.values(cache);
 					if (!list.length) return null;
 					return (
 						<Section title="Battlefield · статистика">
@@ -1152,13 +1300,27 @@ function PlayerCard({
 				)}
 				{(() => {
 					const b = p.bans as import("@/lib/steam").SteamBans | null;
-					if (!b || (!b.vacBanned && !b.gameBanned && !b.communityBanned)) return null;
+					if (!b || (!b.vacBanned && !b.gameBanned && !b.communityBanned))
+						return null;
 					return (
 						<Section title="⚠ Баны">
 							<div className="space-y-1 text-xs">
-								{b.vacBanned && <p className="text-red-400">VAC бан · {b.numberOfVacBans} · {b.daysSinceLastBan != null ? `${b.daysSinceLastBan} дн. назад` : ""}</p>}
-								{b.gameBanned && <p className="text-orange-400">Game ban · {b.numberOfGameBans}</p>}
-								{b.communityBanned && <p className="text-yellow-400">Community ban</p>}
+								{b.vacBanned && (
+									<p className="text-red-400">
+										VAC бан · {b.numberOfVacBans} ·{" "}
+										{b.daysSinceLastBan != null
+											? `${b.daysSinceLastBan} дн. назад`
+											: ""}
+									</p>
+								)}
+								{b.gameBanned && (
+									<p className="text-orange-400">
+										Game ban · {b.numberOfGameBans}
+									</p>
+								)}
+								{b.communityBanned && (
+									<p className="text-yellow-400">Community ban</p>
+								)}
 							</div>
 						</Section>
 					);

@@ -523,16 +523,6 @@ export default function ProfileClient({ steamid }: { steamid: string }) {
 
 	return (
 		<>
-			<Link
-				href="/steam"
-				className="mb-6 inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-300"
-			>
-				<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
-					<path d="M9.78 4.22a.75.75 0 0 1 0 1.06L7.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L5.47 8.53a.75.75 0 0 1 0-1.06l3.25-3.25a.75.75 0 0 1 1.06 0Z" />
-				</svg>
-				Все игроки
-			</Link>
-
 			<div className="mb-8 flex items-center gap-4">
 				<div className="relative shrink-0">
 					<img
@@ -638,7 +628,12 @@ export default function ProfileClient({ steamid }: { steamid: string }) {
 								</div>
 								<div className="mt-1 flex gap-1">
 									{snaps.map((s) => (
-										<span key={s.date} className="flex-1 text-center text-[10px] text-zinc-600">{s.date.slice(8)}</span>
+										<span
+											key={s.date}
+											className="flex-1 text-center text-[10px] text-zinc-600"
+										>
+											{s.date.slice(8)}
+										</span>
 									))}
 								</div>
 							</>
